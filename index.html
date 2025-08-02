@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parcours Interactif - Bloc 5 : RNCP36287BC05</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Midnight Amber (Dark Slate/Amber, Light Slate Text, Amber Accent) -->
+    <!-- Application Structure Plan: An enhanced interactive dashboard. The top section presents the 3 core competencies as clickable cards. Clicking a card reveals a detailed accordion below, now enriched with more detailed, concrete examples to clarify expectations. Below this, a new interactive quiz module tests understanding with a step-by-step, feedback-driven flow. This structure separates learning from assessment while keeping everything on one page for a cohesive experience. -->
+    <!-- Visualization & Content Choices: Competencies are interactive cards (HTML/CSS/JS). Examples are integrated as styled blockquotes. The quiz is a custom JS component showing one question at a time. Goal: Organize/Inform/Assess. Method: Vanilla JS for all interactions. Interaction: Click-to-reveal details, click-to-answer quiz. Justification: This multi-layered approach allows users to first learn and explore, then self-assess their understanding in a guided manner, reinforcing the key certification vocabulary. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .pathway-item {
+            transition: all 0.3s ease;
+        }
+        .pathway-item.active {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(251 191 36 / 0.1), 0 4px 6px -4px rgb(251 191 36 / 0.1);
+        }
+        .details-section {
+            display: none;
+            border-left: 3px solid;
+            transition: all 0.5s ease-in-out;
+        }
+        .details-section.show {
+            display: block;
+        }
+        .quiz-option.correct {
+            background-color: #16a34a; /* green-600 */
+            color: white;
+            border-color: #15803d; /* green-700 */
+        }
+        .quiz-option.incorrect {
+            background-color: #dc2626; /* red-600 */
+            color: white;
+            border-color: #b91c1c; /* red-700 */
+        }
+        .quiz-option:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        .shake {
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-300">
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <header class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-amber-400">👨‍👩‍👧‍👦 Bloc 5 : RNCP36287BC05</h1>
+            <p class="mt-2 text-lg text-slate-300">Manager une équipe projet, une direction technique et/ou une équipe transverse</p>
+            <p class="mt-4 max-w-3xl mx-auto text-slate-400">
+                Un projet ne réussit que grâce aux personnes qui le portent. Ce bloc vous apprend à construire, évaluer et diriger une équipe pour la mener vers le succès, en maîtrisant les aspects humains et organisationnels.
+            </p>
+        </header>
+
+        <main>
+            <div id="pathway-container" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            </div>
+
+            <div id="details-container" class="mt-10">
+            </div>
+        </main>
+
+        <section id="quiz-section" class="mt-20 bg-slate-800 p-8 rounded-lg shadow-inner">
+            <div id="quiz-intro" class="text-center">
+                <h2 class="text-2xl font-bold text-amber-400">🎓 Testez votre compréhension</h2>
+                <p class="mt-2 text-slate-400">Avez-vous bien compris les attentes de ce bloc ? Répondez à ces 7 questions pour le vérifier.</p>
+                <button id="start-quiz-btn" class="mt-6 bg-amber-500 text-slate-900 font-bold py-2 px-6 rounded-lg hover:bg-amber-400 transition-colors">Commencer le Quiz</button>
+            </div>
+            <div id="quiz-container" class="hidden">
+                <div id="question-container" class="mb-6">
+                    <p id="question-text" class="text-xl font-semibold text-slate-100"></p>
+                </div>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                </div>
+                <div id="feedback-container" class="mt-6 p-4 rounded-lg hidden">
+                    <p id="feedback-text" class="font-semibold"></p>
+                    <p id="feedback-explanation" class="mt-2 text-sm"></p>
+                </div>
+                <div class="mt-6 text-right">
+                    <button id="next-question-btn" class="bg-slate-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-slate-500 transition-colors hidden">Question Suivante →</button>
+                </div>
+            </div>
+             <div id="quiz-end" class="text-center hidden">
+                <h2 class="text-2xl font-bold text-green-400">🎉 Bravo ! Vous avez terminé le quiz !</h2>
+                <p class="mt-2 text-slate-300">Vous avez maintenant une vision claire des compétences et livrables attendus for this bloc.</p>
+                <button id="restart-quiz-btn" class="mt-6 bg-amber-500 text-slate-900 font-bold py-2 px-6 rounded-lg hover:bg-amber-400 transition-colors">Recommencer</button>
+            </div>
+        </section>
+
+        <footer class="text-center mt-16 text-sm text-slate-500">
+            <p>Outil d'aide à la visualisation du parcours de certification.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const pathwayData = [
+                {
+                    id: 1,
+                    competency: "Sélectionner et évaluer l'équipe",
+                    icon: "🧩",
+                    description: "Cette double compétence est le point de départ du management. Il s'agit d'abord de définir les compétences requises pour le projet, puis de sélectionner les bonnes personnes (internes ou externes) sans discrimination. Ensuite, il faut évaluer en continu si les compétences de l'équipe correspondent bien aux besoins du projet qui évoluent.",
+                    example: {
+                        title: "Exemple Concret 💡",
+                        details: "Pour le projet 'ArtisanFrais', vous créez une <strong>matrice de compétences</strong> : il vous faut un expert en marketing digital (SEO/SEA), un développeur d'application mobile (React Native) et un spécialiste logistique. Vous justifiez pourquoi vous avez choisi Anne (interne) pour le marketing car ses performances passées sont excellentes, et un freelance pour le développement car la compétence manque en interne. C'est le cœur de votre <strong>analyse réflexive</strong>."
+                    },
+                    evaluations: [
+                        { 
+                            title: "Analyse réflexive de la pratique professionnelle",
+                            details: "Dans le cadre d’une gestion de projet, vous devez expliciter par écrit les raisons qui ont motivé la constitution de l’équipe projet, et l'adéquation des profils aux enjeux du projet."
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    competency: "Diriger l'équipe projet",
+                    icon: "🧭",
+                    description: "Diriger, ce n'est pas juste donner des ordres. C'est créer un cadre de travail efficace et inclusif. Cela passe par la définition d'objectifs clairs et mesurables (méthode SMART), une communication transparente sur les choix (techniques, stratégiques) et la mise en place d'indicateurs pour suivre la performance collective.",
+                    example: {
+                        title: "Exemple Concret 💡",
+                        details: "Pour l'équipe 'ArtisanFrais', vous définissez un objectif SMART pour le développeur : 'Livrer une version testable (Spécifique, Mesurable, Atteignable) de la fonctionnalité de paiement en ligne (Réaliste) avant la fin du mois (Temporellement défini)'. Vous organisez une réunion hebdomadaire où chacun présente son avancement, favorisant une communication inclusive."
+                    },
+                    evaluations: [
+                        { 
+                            title: "Dossier de consulting / Dossier professionnel",
+                            details: "Dans le cadre d’un projet en équipe, vous devez réaliser un dossier professionnel qui prouve la mise en œuvre de vos compétences managériales (ex: planning, définition des rôles, objectifs SMART, compte-rendu de suivi...)."
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    competency: "Gérer une équipe transverse",
+                    icon: "🌐",
+                    description: "Une équipe transverse est composée de personnes de différents services qui ne sont pas sous votre responsabilité hiérarchique directe. Le défi est de les faire collaborer efficacement. Le management transverse repose sur l'influence, la négociation et la capacité à créer un objectif commun qui transcende les silos de l'entreprise.",
+                    example: {
+                        title: "Exemple Concret 💡",
+                        details: "Votre projet 'ArtisanFrais' a besoin de l'aide du service client (pour les retours) et du service comptabilité (pour le suivi des paiements). Vous organisez un atelier de lancement avec eux pour leur présenter les bénéfices du projet pour LEUR service, et non seulement pour le vôtre. Votre <strong>dossier de consulting</strong> pourrait inclure le plan de communication que vous avez mis en place pour maintenir ces équipes engagées."
+                    },
+                    evaluations: [
+                        { 
+                            title: "Dossier de consulting / Dossier professionnel (suite)",
+                            details: "Votre dossier doit aussi démontrer comment vous avez géré les interactions avec des parties prenantes externes à votre équipe directe, en assurant leur collaboration."
+                        }
+                    ]
+                }
+            ];
+
+            const pathwayContainer = document.getElementById('pathway-container');
+            const detailsContainer = document.getElementById('details-container');
+
+            pathwayData.forEach(item => {
+                const pathwayItem = document.createElement('div');
+                pathwayItem.className = 'pathway-item cursor-pointer bg-slate-800 p-6 rounded-lg shadow-md hover:shadow-xl border-b-4 border-slate-700 hover:border-amber-500';
+                pathwayItem.dataset.id = item.id;
+                pathwayItem.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="text-3xl mr-4">${item.icon}</div>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-100">${item.competency}</h3>
+                        </div>
+                    </div>
+                `;
+                pathwayContainer.appendChild(pathwayItem);
+
+                const detailsSection = document.createElement('div');
+                detailsSection.id = `details-${item.id}`;
+                detailsSection.className = 'details-section bg-slate-800/50 p-8 rounded-lg shadow-lg border-amber-500';
+                
+                let evaluationsHtml = '';
+                item.evaluations.forEach(evaluation => {
+                    evaluationsHtml += `
+                        <div class="mt-4">
+                            <h4 class="font-bold text-xl text-amber-400">${evaluation.title}</h4>
+                            <p class="mt-2 text-slate-300">${evaluation.details}</p>
+                        </div>
+                    `;
+                });
+
+                detailsSection.innerHTML = `
+                    <div class="flex items-start">
+                         <div class="text-5xl mr-6">${item.icon}</div>
+                         <div>
+                            <h3 class="font-bold text-2xl text-slate-100">${item.competency}</h3>
+                            <p class="mt-2 text-slate-400">${item.description}</p>
+                         </div>
+                    </div>
+                    <blockquote class="mt-6 p-4 bg-slate-700/50 border-l-4 border-amber-400 rounded-r-lg">
+                        <p class="font-bold text-amber-300">${item.example.title}</p>
+                        <p class="mt-1 text-slate-300 italic">${item.example.details}</p>
+                    </blockquote>
+                    <hr class="my-6 border-slate-700">
+                    <div>
+                        <h4 class="font-semibold text-xl text-slate-200">Modalités d'évaluation associées</h4>
+                        ${evaluationsHtml}
+                    </div>
+                `;
+                detailsContainer.appendChild(detailsSection);
+            });
+
+            const pathwayItems = document.querySelectorAll('.pathway-item');
+            const allDetailsSections = document.querySelectorAll('.details-section');
+
+            pathwayItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const targetId = this.dataset.id;
+                    const targetDetails = document.getElementById(`details-${targetId}`);
+                    const wasActive = this.classList.contains('active');
+                    pathwayItems.forEach(i => i.classList.remove('active', 'border-amber-500'));
+                    allDetailsSections.forEach(s => s.classList.remove('show'));
+                    if (!wasActive) {
+                        this.classList.add('active', 'border-amber-500');
+                        targetDetails.classList.add('show');
+                    }
+                });
+            });
+
+            // --- QUIZ LOGIC ---
+            const quizData = [
+                {
+                    question: "Qu'est-ce qu'une 'analyse réflexive' vous demande de faire ?",
+                    options: ["Critiquer vos collègues", "Justifier vos choix de constitution d'équipe", "Présenter le budget du projet", "Rédiger un communiqué de presse"],
+                    correct: 1,
+                    explanation: "Exactement. L'analyse réflexive n'est pas un simple rapport, c'est une introspection. Vous devez expliquer le 'pourquoi' de vos décisions managériales : pourquoi cette personne ? Pourquoi cette compétence était-elle cruciale ?"
+                },
+                {
+                    question: "La méthode SMART est un outil pour définir...",
+                    options: ["Le design du logo", "Des objectifs clairs et mesurables", "Le choix des technologies", "Le lieu des réunions"],
+                    correct: 1,
+                    explanation: "C'est un point central du management de projet. Un objectif SMART (Spécifique, Mesurable, Atteignable, Réaliste, Temporellement défini) transforme une vague intention en une cible concrète pour l'équipe."
+                },
+                {
+                    question: "Le 'Dossier de consulting / professionnel' est un livrable qui doit...",
+                    options: ["Être purement théorique", "Prouver par des exemples concrets vos actions de management", "Contenir uniquement des graphiques", "Être rédigé par les RH"],
+                    correct: 1,
+                    explanation: "C'est ça. Ce dossier est votre portfolio de manager. Il doit contenir des preuves tangibles de votre travail : plannings, comptes-rendus, définition des rôles, etc. Il montre ce que vous avez FAIT."
+                },
+                {
+                    question: "Manager une équipe 'transverse', c'est diriger des personnes...",
+                    options: ["Qui sont toutes dans le même bureau", "Qui ont toutes le même métier", "Sur lesquelles vous n'avez pas de lien hiérarchique direct", "Qui travaillent dans une autre entreprise"],
+                    correct: 2,
+                    explanation: "Parfait. C'est la grande difficulté et la grande valeur du management transverse. Votre autorité ne vient pas de la hiérarchie, mais de votre capacité à influencer, négocier et fédérer autour d'un projet commun."
+                },
+                 {
+                    question: "Lors de la sélection des membres de l'équipe, quel principe est essentiel de respecter ?",
+                    options: ["La non-discrimination", "Le choix du plus ancien", "Le choix du moins cher", "Le favoritisme"],
+                    correct: 0,
+                    explanation: "Absolument. La sélection doit être basée uniquement sur les compétences requises pour le projet, en garantissant une égalité de traitement pour tous les candidats, conformément à la loi et à l'éthique."
+                },
+                {
+                    question: "Évaluer 'l'adéquation' entre les profils et les besoins, c'est...",
+                    options: ["Vérifier que tout le monde s'entend bien", "Vérifier que les compétences de l'équipe correspondent toujours aux défis actuels du projet", "Organiser un repas d'équipe", "Mesurer la taille des bureaux"],
+                    correct: 1,
+                    explanation: "Très bien. Un projet évolue, et les besoins en compétences aussi. Un bon manager doit régulièrement s'assurer que son équipe a toujours les bonnes armes pour affronter les prochaines étapes, et planifier des formations si besoin."
+                },
+                {
+                    question: "Quel est l'objectif final de ce bloc de compétences ?",
+                    options: ["Devenir un expert en finance", "Savoir coder une application", "Maîtriser les compétences humaines et organisationnelles pour mener une équipe à la réussite", "Rédiger des contrats de travail"],
+                    correct: 2,
+                    explanation: "Félicitations ! Vous avez compris le cœur du sujet. Ce bloc est entièrement centré sur le leadership et le management : comment transformer un groupe d'individus en une équipe performante et soudée."
+                }
+            ];
+
+            const startBtn = document.getElementById('start-quiz-btn');
+            const quizIntro = document.getElementById('quiz-intro');
+            const quizContainer = document.getElementById('quiz-container');
+            const quizEnd = document.getElementById('quiz-end');
+            const restartBtn = document.getElementById('restart-quiz-btn');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackContainer = document.getElementById('feedback-container');
+            const feedbackText = document.getElementById('feedback-text');
+            const feedbackExplanation = document.getElementById('feedback-explanation');
+            const nextBtn = document.getElementById('next-question-btn');
+            
+            let currentQuestionIndex = 0;
+            let answered = false;
+            let timerInterval;
+
+            function startQuiz() {
+                currentQuestionIndex = 0;
+                quizIntro.classList.add('hidden');
+                quizEnd.classList.add('hidden');
+                quizContainer.classList.remove('hidden');
+                displayQuestion();
+            }
+
+            function displayQuestion() {
+                answered = false;
+                const question = quizData[currentQuestionIndex];
+                questionText.textContent = `Question ${currentQuestionIndex + 1}/${quizData.length}: ${question.question}`;
+                optionsContainer.innerHTML = '';
+                feedbackContainer.classList.add('hidden');
+                nextBtn.classList.add('hidden');
+                clearInterval(timerInterval);
+
+                question.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.dataset.index = index;
+                    button.className = "quiz-option w-full p-4 bg-slate-700 rounded-lg text-left hover:bg-slate-600 transition-colors";
+                    button.addEventListener('click', handleOptionClick);
+                    optionsContainer.appendChild(button);
+                });
+            }
+
+            function handleOptionClick(e) {
+                if (answered) return;
+                answered = true;
+
+                const selectedIndex = parseInt(e.target.dataset.index);
+                const question = quizData[currentQuestionIndex];
+
+                if (selectedIndex === question.correct) {
+                    e.target.classList.add('correct');
+                    feedbackContainer.className = 'mt-6 p-4 rounded-lg bg-green-900/50';
+                    feedbackText.textContent = "✅ Bonne réponse !";
+                    feedbackExplanation.textContent = question.explanation;
+                    nextBtn.classList.remove('hidden');
+                } else {
+                    e.target.classList.add('incorrect');
+                    feedbackContainer.className = 'mt-6 p-4 rounded-lg bg-red-900/50 shake';
+                    feedbackText.textContent = "❌ Incorrect.";
+                    
+                    const allOptions = optionsContainer.querySelectorAll('.quiz-option');
+                    allOptions.forEach(btn => btn.disabled = true);
+
+                    let timeLeft = 60;
+                    feedbackExplanation.innerHTML = `Relisez attentivement le document. Vous pourrez retenter dans <strong>${timeLeft}</strong> secondes.`;
+
+                    timerInterval = setInterval(() => {
+                        timeLeft--;
+                        feedbackExplanation.innerHTML = `Relisez attentivement le document. Vous pourrez retenter dans <strong>${timeLeft}</strong> secondes.`;
+                        if (timeLeft <= 0) {
+                            clearInterval(timerInterval);
+                            feedbackContainer.classList.add('hidden');
+                            e.target.classList.remove('incorrect');
+                            allOptions.forEach(btn => btn.disabled = false);
+                            answered = false;
+                        }
+                    }, 1000);
+                }
+            }
+
+            function nextQuestion() {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.length) {
+                    displayQuestion();
+                } else {
+                    quizContainer.classList.add('hidden');
+                    quizEnd.classList.remove('hidden');
+                }
+            }
+            
+            startBtn.addEventListener('click', startQuiz);
+            nextBtn.addEventListener('click', nextQuestion);
+            restartBtn.addEventListener('click', startQuiz);
+        });
+    </script>
+</body>
+</html>
